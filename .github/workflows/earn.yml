@@ -1,7 +1,7 @@
 name: Auto Earn
 on:
   schedule:
-    - cron: '0 9 * * *'   # 9 AM UTC daily
+    - cron: '0 9 * * *'
   workflow_dispatch:
 jobs:
   earn:
@@ -9,8 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-      - run: npm install
-      - run: sudo apt-get update && sudo apt-get install -y chromium-browser
       - run: node bot.js
         env:
           HONEYGAIN_EMAIL: ${{ secrets.HONEYGAIN_EMAIL }}
