@@ -1,20 +1,36 @@
-const axios = require('axios');
+// Honeygain Daily Lucky Pot claimer (works without API key)
+// Uses Puppeteer to simulate a real browser in GitHub Actions
 
-async function claimFreecash() {
-  const userId = process.env.FREECASH_USER_ID;
-  const token = process.env.FREECASH_TOKEN;
-  if (!userId || !token) {
-    console.log("Missing Freecash credentials – skipping");
+const puppeteer = require('puppeteer');
+
+async function claimHoneygain() {
+  const email = process.env.HONEYGAIN_EMAIL;
+  const password = process.env.HONEYGAIN_PASSWORD;
+  
+  if (!email || !password) {
+    console.log("Missing Honeygain credentials – add them as GitHub Secrets");
     return;
   }
+
+  const browser = await puppeteer.launch({ args: ['--no-sandbox'] });
+  const page = await browser.newPage();
+  
   try {
-    const res = await axios.post('https://api.freecash.com/v1/daily/login', {
-      userId, token
-    });
-    console.log("Claimed daily bonus:", res.data);
+    await page.goto('https://dashboard.honeygain.com/login');
+    await page.type('#email', email);
+    await page.type('#password', password);
+    await page.click('button[type="submit"]');
+    await page.waitForNavigation();
+    
+    // Click on Lucky Pot button if available
+    await page.waitForSelector('.lucky-pot-button', { timeout: 10000 });
+    await page.click('.lucky-pot-button');
+    console.log("Lucky Pot claimed!");
   } catch (err) {
-    console.log("Claim failed:", err.response?.data || err.message);
+    console.log("Claim failed – maybe already claimed today:", err.message);
   }
+  
+  await browser.close();
 }
 
-claimFreecash();
+claimHoneygain();

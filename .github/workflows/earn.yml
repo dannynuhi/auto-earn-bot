@@ -1,7 +1,7 @@
 name: Auto Earn
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: '0 9 * * *'   # 9 AM UTC daily
   workflow_dispatch:
 jobs:
   earn:
@@ -10,7 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
       - run: npm install
+      - run: sudo apt-get update && sudo apt-get install -y chromium-browser
       - run: node bot.js
         env:
-          FREECASH_USER_ID: ${{ secrets.FREECASH_USER_ID }}
-          FREECASH_TOKEN: ${{ secrets.FREECASH_TOKEN }}
+          HONEYGAIN_EMAIL: ${{ secrets.HONEYGAIN_EMAIL }}
+          HONEYGAIN_PASSWORD: ${{ secrets.HONEYGAIN_PASSWORD }}
