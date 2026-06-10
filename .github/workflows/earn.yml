@@ -1,0 +1,16 @@
+name: Auto Earn
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+jobs:
+  earn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: npm install
+      - run: node bot.js
+        env:
+          FREECASH_USER_ID: ${{ secrets.FREECASH_USER_ID }}
+          FREECASH_TOKEN: ${{ secrets.FREECASH_TOKEN }}
